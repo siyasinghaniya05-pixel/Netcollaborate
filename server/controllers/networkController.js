@@ -177,8 +177,11 @@ const demoNetworkData = {
   updatedAt: new Date()
 };
 
-memoryNetworks.set(demoNetworkData.id, demoNetworkData);
-memoryNetworks.set(demoNetworkData.roomId, demoNetworkData);
+// In-memory network store starts clean - populated only by authenticated user actions
+if (process.env.NODE_ENV === 'test' || process.env.ENABLE_TEST_SEEDS === 'true') {
+  memoryNetworks.set(demoNetworkData.id, demoNetworkData);
+  memoryNetworks.set(demoNetworkData.roomId, demoNetworkData);
+}
 
 // @desc    Get all networks for current user
 // @route   GET /api/networks
@@ -206,11 +209,6 @@ const getNetworks = async (req, res) => {
       });
     }
 
-    // Always include demo network if not present
-    if (!networks.some(n => n.id === 'demo-enterprise-network' || n._id === 'demo-enterprise-network')) {
-      networks.unshift(demoNetworkData);
-    }
-
     res.json({ success: true, count: networks.length, data: networks });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -222,10 +220,7 @@ const getNetworks = async (req, res) => {
 const getNetworkById = async (req, res) => {
   try {
     const { id } = req.params;
-
-    if (id === 'demo' || id === 'demo-enterprise-network' || id === 'NET-DEMO01') {
-      return res.json({ success: true, data: demoNetworkData });
-    }
+    const userId = req.user?.id || req.user?._id;
 
     let network = null;
     try {
@@ -242,6 +237,16 @@ const getNetworkById = async (req, res) => {
 
     if (!network) {
       return res.status(404).json({ success: false, message: 'Network project not found' });
+    }
+
+    // Security & Authorization: verify user has permission to view this network
+    const isOwner = network.owner === userId || network.owner?.toString() === userId?.toString();
+    const isCollab = network.collaborators && network.collaborators.some(c => c.userId === userId || c.userId?.toString() === userId?.toString());
+    const isPublic = network.visibility === 'public';
+    const isRoomMatch = network.roomId === id;
+
+    if (!isOwner && !isCollab && !isPublic && !isRoomMatch) {
+      return res.status(403).json({ success: false, message: 'Access denied: You do not have permission to view this network project.' });
     }
 
     res.json({ success: true, data: network });
@@ -307,7 +312,32 @@ const createNetwork = async (req, res) => {
 const updateNetwork = async (req, res) => {
   try {
     const { id } = req.params;
+    const userId = req.user?.id || req.user?._id;
     const { name, description, nodes, edges, simulationHistory, stats } = req.body;
+
+    let existing = null;
+    try {
+      existing = await Network.findById(id);
+    } catch (e) {
+      existing = memoryNetworks.get(id);
+    }
+    if (!existing) {
+      existing = memoryNetworks.get(id);
+    }
+
+    if (!existing) {
+      return res.status(404).json({ success: false, message: 'Network not found' });
+    }
+
+    // Authorization: owner or editor role required to modify
+    const isOwner = existing.owner === userId || existing.owner?.toString() === userId?.toString();
+    const isEditor = existing.collaborators && existing.collaborators.some(
+      c => (c.userId === userId || c.userId?.toString() === userId?.toString()) && (c.role === 'editor' || c.role === 'owner')
+    );
+
+    if (!isOwner && !isEditor) {
+      return res.status(403).json({ success: false, message: 'Access denied: Only the network owner or authorized editors can update this project.' });
+    }
 
     const diagnostics = validateTopology(nodes || [], edges || []);
     const healthScore = diagnostics.healthScore;
@@ -338,20 +368,20 @@ const updateNetwork = async (req, res) => {
     }
 
     if (!updatedNetwork) {
-      const existing = memoryNetworks.get(id) || memoryNetworks.get(req.params.id);
-      if (existing) {
-        Object.assign(existing, updateFields, {
-          nodes: nodes || existing.nodes,
-          edges: edges || existing.edges,
+      const memNet = memoryNetworks.get(id) || memoryNetworks.get(req.params.id);
+      if (memNet) {
+        Object.assign(memNet, updateFields, {
+          nodes: nodes || memNet.nodes,
+          edges: edges || memNet.edges,
           stats: {
-            ...existing.stats,
-            devicesCount: (nodes || existing.nodes).length,
-            connectionsCount: (edges || existing.edges).length,
+            ...memNet.stats,
+            devicesCount: (nodes || memNet.nodes).length,
+            connectionsCount: (edges || memNet.edges).length,
             ...(stats || {})
           }
         });
-        memoryNetworks.set(id, existing);
-        updatedNetwork = existing;
+        memoryNetworks.set(id, memNet);
+        updatedNetwork = memNet;
       }
     }
 
@@ -370,6 +400,27 @@ const updateNetwork = async (req, res) => {
 const deleteNetwork = async (req, res) => {
   try {
     const { id } = req.params;
+    const userId = req.user?.id || req.user?._id;
+
+    let targetNetwork = null;
+    try {
+      targetNetwork = await Network.findById(id);
+    } catch (e) {
+      targetNetwork = memoryNetworks.get(id);
+    }
+    if (!targetNetwork) {
+      targetNetwork = memoryNetworks.get(id);
+    }
+
+    if (!targetNetwork) {
+      return res.status(404).json({ success: false, message: 'Network not found' });
+    }
+
+    const isOwner = targetNetwork.owner === userId || targetNetwork.owner?.toString() === userId?.toString();
+    if (!isOwner) {
+      return res.status(403).json({ success: false, message: 'Access denied: Only the network project owner can delete this network.' });
+    }
+
     try {
       await Network.findByIdAndDelete(id);
     } catch (dbErr) {
@@ -508,9 +559,6 @@ const netAssistDiagnostics = async (req, res) => {
 
 // Helper to resolve network from DB, memory store, or fallback
 async function resolveNetwork(id, fallbackNodes, fallbackEdges) {
-  if (id === 'demo' || id === 'demo-enterprise-network' || id === 'NET-DEMO01') {
-    return demoNetworkData;
-  }
   let network = null;
   try {
     network = await Network.findOne({ $or: [{ _id: id }, { roomId: id }] });
@@ -520,7 +568,7 @@ async function resolveNetwork(id, fallbackNodes, fallbackEdges) {
   if (!network) {
     network = memoryNetworks.get(id);
   }
-  if (!network && fallbackNodes) {
+  if (!network && fallbackNodes && fallbackNodes.length > 0) {
     network = {
       id: id || 'active-network',
       name: 'Active Network',
@@ -700,8 +748,8 @@ const getLabReportHandler = async (req, res) => {
   }
 };
 
-// In-memory submissions store for instructor dashboard
-let instructorSubmissions = getSampleSubmissions();
+// In-memory submissions store for instructor dashboard starts empty
+let instructorSubmissions = [];
 
 // @desc    Get instructor assignments catalog
 // @route   GET /api/networks/instructor/assignments

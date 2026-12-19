@@ -24,74 +24,75 @@ const generateToken = (payload) => {
   );
 };
 
-// Seed default test accounts in memory store immediately
-(async () => {
-  try {
-    const salt = await bcrypt.genSalt(10);
-    const facultyHashed = await bcrypt.hash('faculty123', salt);
-    const studentHashed = await bcrypt.hash('student123', salt);
-
-    const defaultInstructor = {
-      id: 'user_instructor_01',
-      _id: 'user_instructor_01',
-      name: 'Prof. Sharma',
-      username: 'prof_sharma',
-      email: 'instructor@college.edu',
-      password: facultyHashed,
-      role: 'instructor',
-      avatarColor: '#8b5cf6',
-      isGuest: false,
-      createdAt: new Date()
-    };
-    memoryUsers.set('user_instructor_01', defaultInstructor);
-
-    const defaultStudent = {
-      id: 'user_student_01',
-      _id: 'user_student_01',
-      name: 'Siya Singhaniya',
-      username: 'siya_singhaniya',
-      email: 'student@college.edu',
-      rollNumber: 'CS2026-081',
-      password: studentHashed,
-      role: 'student',
-      avatarColor: '#3b82f6',
-      isGuest: false,
-      createdAt: new Date()
-    };
-    memoryUsers.set('user_student_01', defaultStudent);
-
-    // Also attempt seeding in MongoDB if reachable
+// Seed default test accounts strictly when executing automated test suites
+if (process.env.NODE_ENV === 'test' || process.env.ENABLE_TEST_SEEDS === 'true') {
+  (async () => {
     try {
-      const instExists = await User.findOne({ email: 'instructor@college.edu' });
-      if (!instExists) {
-        await User.create({
-          name: 'Prof. Sharma',
-          username: 'prof_sharma',
-          email: 'instructor@college.edu',
-          password: 'faculty123',
-          role: 'instructor',
-          avatarColor: '#8b5cf6'
-        });
+      const salt = await bcrypt.genSalt(10);
+      const facultyHashed = await bcrypt.hash('faculty123', salt);
+      const studentHashed = await bcrypt.hash('student123', salt);
+
+      const defaultInstructor = {
+        id: 'user_instructor_01',
+        _id: 'user_instructor_01',
+        name: 'Prof. Sharma',
+        username: 'prof_sharma',
+        email: 'instructor@college.edu',
+        password: facultyHashed,
+        role: 'instructor',
+        avatarColor: '#8b5cf6',
+        isGuest: false,
+        createdAt: new Date()
+      };
+      memoryUsers.set('user_instructor_01', defaultInstructor);
+
+      const defaultStudent = {
+        id: 'user_student_01',
+        _id: 'user_student_01',
+        name: 'Siya Singhaniya',
+        username: 'siya_singhaniya',
+        email: 'student@college.edu',
+        rollNumber: 'CS2026-081',
+        password: studentHashed,
+        role: 'student',
+        avatarColor: '#3b82f6',
+        isGuest: false,
+        createdAt: new Date()
+      };
+      memoryUsers.set('user_student_01', defaultStudent);
+
+      try {
+        const instExists = await User.findOne({ email: 'instructor@college.edu' });
+        if (!instExists) {
+          await User.create({
+            name: 'Prof. Sharma',
+            username: 'prof_sharma',
+            email: 'instructor@college.edu',
+            password: 'faculty123',
+            role: 'instructor',
+            avatarColor: '#8b5cf6'
+          });
+        }
+        const stuExists = await User.findOne({ email: 'student@college.edu' });
+        if (!stuExists) {
+          await User.create({
+            name: 'Siya Singhaniya',
+            username: 'siya_singhaniya',
+            email: 'student@college.edu',
+            rollNumber: 'CS2026-081',
+            password: 'student123',
+            role: 'student',
+            avatarColor: '#3b82f6'
+          });
+        }
+      } catch (dbSeedErr) {
+        // DB not connected in test
       }
-      const stuExists = await User.findOne({ email: 'student@college.edu' });
-      if (!stuExists) {
-        await User.create({
-          name: 'Siya Singhaniya',
-          username: 'siya_singhaniya',
-          email: 'student@college.edu',
-          rollNumber: 'CS2026-081',
-          password: 'student123',
-          role: 'student',
-          avatarColor: '#3b82f6'
-        });
-      }
-    } catch (dbSeedErr) {
-      // MongoDB not connected yet, in-memory seed is active
+    } catch (err) {
+      console.warn('Error seeding test accounts:', err.message);
     }
-  } catch (err) {
-    console.warn('Error seeding test accounts:', err.message);
-  }
-})();
+  })();
+}
 
 // @desc    Register a new user
 // @route   POST /api/auth/register

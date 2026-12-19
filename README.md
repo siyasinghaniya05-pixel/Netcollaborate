@@ -1,7 +1,27 @@
 # NetCollaborate
+
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-Express-339933?logo=nodedotjs&logoColor=white)
+![Socket.IO](https://img.shields.io/badge/Socket.IO-Realtime-010101?logo=socketdotio&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+
 ## Real-World Multi-User Networking, Communication & FSK Simulation Laboratory
 
 > **Tagline**: *Connect. Collaborate. Communicate. Simulate. Learn.*
+
+## Table of Contents
+
+- [1. Project Vision & Real-World Use Case](#1-project-vision--real-world-use-case)
+- [2. Core Architecture & Workflow](#2-core-architecture--workflow)
+- [3. Mathematical DSP & FSK Modulation Engine](#3-mathematical-dsp--fsk-modulation-engine)
+- [4. Key Platform Features](#4-key-platform-features)
+- [5. Database Schema](#5-database-schema)
+- [6. REST API Endpoints](#6-rest-api-endpoints)
+- [7. Socket.IO Real-Time Collaboration Events](#7-socketio-real-time-collaboration-events)
+- [8. Installation & Local College LAN Deployment](#8-installation--local-college-lan-deployment)
+- [9. Environment Variables](#9-environment-variables)
+- [10. Verification & Unit Testing](#10-verification--unit-testing)
+- [11. Known Limitations & License](#11-known-limitations--license)
 
 NetCollaborate is a full-stack, production-grade educational SaaS and local college computer laboratory platform. It bridges the gap between Layer 2/3 computer networking and Layer 1 physical digital communications by embedding a mathematically rigorous Digital Signal Processing (DSP) engine directly into a multiplayer, real-time collaborative workspace.
 
@@ -290,25 +310,52 @@ To deploy NetCollaborate in an actual college computer lab across all student wo
 
 ---
 
-## 9. Verification & Unit Testing
+## 10. Verification & Unit Testing
 
-Run the automated simulation and modulation test suites:
+Run the automated simulation, DSP modulation, and networking scenario test suites:
 ```bash
 cd server
-node simulation/testSimulation.js
-node simulation/testModulation.js
+npm test
 ```
-All unit tests verify:
-- ASCII $\leftrightarrow$ binary conversions
-- BFSK carrier generation ($f_0 = 1000\text{ Hz}, f_1 = 2000\text{ Hz}$)
-- Zero-noise error-free matched-filter demodulation (0% BER)
-- Noise channel degradation and theoretical Q-function curve
-- Multi-modulation comparison (ASK, FSK, PSK)
-- Longest Prefix Match (LPM) packet routing and ICMP Ping calculations.
+All offline unit/scenario suites verify:
+- ASCII $\leftrightarrow$ binary conversions & BFSK carrier generation ($f_0 = 1000\text{ Hz}, f_1 = 2000\text{ Hz}$) (22/22 tests)
+- Longest Prefix Match (LPM) routing, ICMP Ping, Version Control snapshots, and Lab Report grading
+- 11 Networking Scenarios including subnetting, gateway drops, disabled links, duplicate IP detection, and TTL expiry (29/29 tests)
+
+> Integration scripts (`simulation/testLabSessionFlow.js` and `simulation/testRoleAuthAndCapacity.js`) require the Express server running on port `5000`.
 
 ---
 
-## 10. Summary
+## 11. Database Schema & Environment Variables
 
-**NetCollaborate** delivers a complete, genuine educational laboratory experience connecting **Network Simulation** with **Digital Communication**:
+### Database Models (`server/models/` & `supabase/schema.sql`)
+
+```mermaid
+erDiagram
+    PROFILES ||--o{ LAB_SESSIONS : instructs
+    LAB_SESSIONS ||--o{ LAB_STUDENTS : enrolls
+    PROFILES ||--o{ NETWORKS : owns
+    NETWORKS ||--o{ SIMULATIONS : runs
+    LAB_SESSIONS ||--o{ LAB_REPORTS : evaluates
+```
+
+### Environment Variables
+
+| Tier | File | Key Variables |
+|---|---|---|
+| **Server** | `server/.env.example` | `PORT`, `NODE_ENV`, `MONGO_URI`, `JWT_SECRET`, `INSTRUCTOR_INVITE_CODE`, `CLIENT_URL` |
+| **Client** | `client/.env.example` | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_API_URL` |
+
+---
+
+## 12. Known Limitations & License
+
+- **In-Memory Resilience Fallback:** When MongoDB is not running locally, the server falls back to in-memory storage; persistent state across restarts requires MongoDB or Supabase.
+- **License:** Licensed under the [MIT License](LICENSE).
+
+---
+
+## 13. Summary
+
+**NetCollaborate** delivers a complete educational laboratory connecting **Network Simulation** with **Digital Communication**:
 $$\text{Topology Routing} \longrightarrow \text{Binary Data} \longrightarrow \text{BFSK Modulation} \longrightarrow \text{AWGN Channel} \longrightarrow \text{Correlator Demodulation} \longrightarrow \text{BER Analysis} \longrightarrow \text{Official Lab Report}$$

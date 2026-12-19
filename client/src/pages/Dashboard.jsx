@@ -66,10 +66,6 @@ const Dashboard = () => {
 
   const handleDeleteNetwork = async (e, netId) => {
     e.stopPropagation();
-    if (netId === 'demo-enterprise-network') {
-      alert('The Demo Network is protected and cannot be deleted.');
-      return;
-    }
 
     if (window.confirm('Are you sure you want to delete this virtual network project?')) {
       try {
@@ -395,23 +391,35 @@ const Dashboard = () => {
           <div
             style={{
               textAlign: 'center',
-              padding: '4rem 1rem',
+              padding: '3.5rem 1.5rem',
               backgroundColor: 'var(--bg-secondary)',
               borderRadius: 'var(--radius-md)',
               border: '1px dashed var(--border-color)'
             }}
           >
             <Network size={36} color="var(--text-muted)" style={{ margin: '0 auto 1rem' }} />
-            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.5rem' }}>
-              No Networks Found
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
+              {filter === 'shared'
+                ? 'No network labs have been shared with you.'
+                : "You haven't created any network projects yet."}
             </h3>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: '1.25rem' }}>
-              Get started by creating your first virtual network topology or open the preconfigured demo.
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: '1.25rem', maxWidth: '460px', margin: '0 auto 1.25rem' }}>
+              {filter === 'shared'
+                ? 'When a teammate or instructor invites you to collaborate on a network, it will appear here.'
+                : 'Get started by creating your first virtual network topology or join an existing collaborative room.'}
             </p>
-            <button className="btn btn-primary" onClick={() => setShowCreateModal(true)}>
-              <Plus size={16} />
-              <span>Create New Network</span>
-            </button>
+            <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+              {filter !== 'shared' && (
+                <button className="btn btn-primary" onClick={() => setShowCreateModal(true)}>
+                  <Plus size={16} />
+                  <span>Create Network</span>
+                </button>
+              )}
+              <button className="btn btn-secondary" onClick={() => setShowJoinModal(true)}>
+                <Users size={16} />
+                <span>Join Room</span>
+              </button>
+            </div>
           </div>
         ) : (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '1.25rem' }}>
@@ -419,7 +427,6 @@ const Dashboard = () => {
               const devCount = net.nodes ? net.nodes.length : (net.stats?.devicesCount || 0);
               const connCount = net.edges ? net.edges.length : (net.stats?.connectionsCount || 0);
               const health = net.healthScore ?? 100;
-              const isDemo = net.id === 'demo-enterprise-network' || net._id === 'demo-enterprise-network';
               const lastModified = net.updatedAt || net.createdAt ? new Date(net.updatedAt || net.createdAt).toLocaleDateString() : 'Active';
 
               return (
@@ -448,7 +455,7 @@ const Dashboard = () => {
                             width: '32px',
                             height: '32px',
                             borderRadius: '8px',
-                            backgroundColor: isDemo ? 'var(--primary-light)' : 'var(--bg-tertiary)',
+                            backgroundColor: 'var(--bg-tertiary)',
                             color: 'var(--primary)',
                             display: 'flex',
                             alignItems: 'center',
@@ -467,15 +474,9 @@ const Dashboard = () => {
                         </div>
                       </div>
 
-                      {isDemo ? (
-                        <span className="badge badge-primary" style={{ fontSize: '0.65rem' }}>
-                          <Sparkles size={11} /> Demo
-                        </span>
-                      ) : (
-                        <span className="badge badge-primary" style={{ fontSize: '0.65rem' }}>
-                          {net.visibility === 'shared' ? 'Shared' : 'Private'}
-                        </span>
-                      )}
+                      <span className="badge badge-primary" style={{ fontSize: '0.65rem' }}>
+                        {net.visibility === 'shared' ? 'Shared' : 'Private'}
+                      </span>
                     </div>
 
                     <p
@@ -599,7 +600,7 @@ const Dashboard = () => {
                 <input
                   type="text"
                   className="input-field"
-                  placeholder="e.g. NET-DEMO01"
+                  placeholder="e.g. NET-7X2A9B"
                   value={joinRoomCode}
                   onChange={(e) => setJoinRoomCode(e.target.value)}
                   style={{ textTransform: 'uppercase', fontFamily: 'var(--font-mono)', fontWeight: 700 }}

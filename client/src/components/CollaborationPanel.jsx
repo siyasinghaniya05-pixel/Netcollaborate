@@ -31,9 +31,11 @@ const CollaborationPanel = () => {
   const [copied, setCopied] = useState(false);
 
   const handleCopyCode = () => {
-    navigator.clipboard.writeText(network.roomId || 'NET-DEMO01');
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    if (network.roomId) {
+      navigator.clipboard.writeText(network.roomId);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
   };
 
   const handleSendChat = (e) => {
@@ -77,7 +79,7 @@ const CollaborationPanel = () => {
               color: 'var(--primary)'
             }}
           >
-            {network.roomId || 'NET-DEMO01'}
+            {network.roomId || '—'}
           </span>
           <button
             className="btn btn-ghost btn-icon btn-sm"
@@ -135,7 +137,7 @@ const CollaborationPanel = () => {
               cursor: 'pointer'
             }}
           >
-            Active Users ({activeUsers.length || 1})
+            Active Users ({activeUsers.length})
           </button>
         </div>
       </div>
@@ -244,8 +246,14 @@ const CollaborationPanel = () => {
       {/* Tab 3: Active Users List */}
       {activeTab === 'users' && (
         <div style={{ flex: 1, overflowY: 'auto', padding: '0.85rem 1.25rem', display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-            {activeUsers.map((u, i) => {
+          {activeUsers.length === 0 ? (
+            <div style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '2.5rem 1rem', fontSize: '0.8rem' }}>
+              <p style={{ margin: 0, fontWeight: 600 }}>Invite teammates to collaborate on your network.</p>
+              <p style={{ margin: '6px 0 0', fontSize: '0.74rem' }}>Share your Room ID with peers to collaborate in real-time.</p>
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+              {activeUsers.map((u, i) => {
               const currentUserId = user?.id || user?._id || user?.userId;
               const currentUserName = user?.name || user?.username;
               const meInRoom = activeUsers.find(usr => usr.userId === currentUserId || usr.username === currentUserName);
@@ -356,7 +364,8 @@ const CollaborationPanel = () => {
                 </div>
               );
             })}
-          </div>
+            </div>
+          )}
 
           {/* Role Permissions Reference Card */}
           <div

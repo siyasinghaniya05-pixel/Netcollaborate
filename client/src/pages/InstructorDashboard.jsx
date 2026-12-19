@@ -70,42 +70,22 @@ export default function InstructorDashboard() {
   const [submissions, setSubmissions] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Active Lab Session Management State
-  const [activeSession, setActiveSession] = useState({
-    sessionCode: '',
-    joinCode: '',
-    title: 'Digital Communication Lab',
-    subject: 'Computer Networks',
-    room: 'Networking Lab 2',
-    instructorName: user?.name || 'Instructor',
-    date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
-    startTime: '10:00 AM',
-    endTime: '12:00 PM',
-    experimentName: 'FSK Modulation and Demodulation',
-    experimentType: 'FSK',
-    selectedExperiments: ['FSK'],
-    status: 'active',
-    durationMinutes: 120,
-    maxStudents: 50,
-    description: 'Perform FSK modulation, transmission, demodulation and BER analysis.',
-    instructions: '1. Build the network.\n2. Enter binary data.\n3. Configure FSK frequencies.\n4. Add channel noise.\n5. Perform demodulation.\n6. Calculate BER.\n7. Submit the experiment.',
-    startTimeDate: new Date(),
-    students: []
-  });
+  // Active Lab Session Management State starts clean
+  const [activeSession, setActiveSession] = useState(null);
 
   // Create Lab Session Form State
   const [sessionForm, setSessionForm] = useState({
-    title: 'Digital Communication Lab',
-    subject: 'Computer Networks',
-    room: 'Networking Lab 2',
-    instructorName: 'Dr. Santosh Patil',
-    date: '20 September 2026',
+    title: '',
+    subject: '',
+    room: '',
+    instructorName: user?.name || '',
+    date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
     startTime: '10:00 AM',
     endTime: '12:00 PM',
     maxStudents: 50,
     selectedExperiments: ['FSK'],
-    description: 'Perform FSK modulation, transmission, demodulation and BER analysis.',
-    instructions: '1. Build the network.\n2. Enter binary data.\n3. Configure FSK frequencies.\n4. Add channel noise.\n5. Perform demodulation.\n6. Calculate BER.\n7. Submit the experiment.',
+    description: '',
+    instructions: '',
     status: 'active'
   });
 
@@ -207,24 +187,24 @@ export default function InstructorDashboard() {
       socket.off('student-progress-broadcast');
       socket.off('submission-alert');
     };
-  }, [activeSession.sessionCode]);
+  }, [activeSession?.sessionCode]);
 
   // Handle Create Session
   const handleCreateSessionSubmit = async (e) => {
     e.preventDefault();
     try {
       const payload = {
-        title: sessionForm.title || 'Digital Communication Lab',
+        title: sessionForm.title || 'Computer Networks Laboratory',
         subject: sessionForm.subject || 'Computer Networks',
-        room: sessionForm.room || 'Networking Lab 2',
-        instructorName: sessionForm.instructorName || user?.name || 'Dr. Santosh Patil',
-        date: sessionForm.date || '20 September 2026',
+        room: sessionForm.room || 'Laboratory Room',
+        instructorName: sessionForm.instructorName || user?.name || 'Instructor',
+        date: sessionForm.date || new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
         startTime: sessionForm.startTime || '10:00 AM',
         endTime: sessionForm.endTime || '12:00 PM',
         selectedExperiments: sessionForm.selectedExperiments.length > 0 ? sessionForm.selectedExperiments : ['FSK'],
         maxStudents: parseInt(sessionForm.maxStudents) || 50,
-        description: sessionForm.description,
-        instructions: sessionForm.instructions,
+        description: sessionForm.description || '',
+        instructions: sessionForm.instructions || '',
         status: sessionForm.status || 'active'
       };
 
@@ -656,107 +636,132 @@ export default function InstructorDashboard() {
           </div>
 
           {/* Section 11: Active Lab Sessions */}
-          <div
-            className="card"
-            style={{
-              padding: '1.5rem',
-              marginBottom: '1.75rem',
-              borderLeft: '4px solid #8b5cf6',
-              background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.06) 0%, rgba(2, 132, 199, 0.04) 100%)'
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
-              <div style={{ flex: 1, minWidth: '300px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-                  <span className="badge" style={{ backgroundColor: '#8b5cf6', color: '#fff', fontWeight: 800 }}>ACTIVE LAB SESSIONS</span>
-                  <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Status: <strong style={{ color: 'var(--success)' }}>● Active</strong></span>
-                </div>
+          {activeSession ? (
+            <div
+              className="card"
+              style={{
+                padding: '1.5rem',
+                marginBottom: '1.75rem',
+                borderLeft: '4px solid #8b5cf6',
+                background: 'linear-gradient(135deg, rgba(139, 92, 246, 0.06) 0%, rgba(2, 132, 199, 0.04) 100%)'
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
+                <div style={{ flex: 1, minWidth: '300px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+                    <span className="badge" style={{ backgroundColor: '#8b5cf6', color: '#fff', fontWeight: 800 }}>ACTIVE LAB SESSIONS</span>
+                    <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>Status: <strong style={{ color: 'var(--success)' }}>● Active</strong></span>
+                  </div>
 
-                <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)', margin: '4px 0' }}>
-                  {activeSession.title || 'Digital Communication Lab'}
-                </h3>
-                <div style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBottom: '10px' }}>
-                  Session Code: <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, color: '#8b5cf6', fontSize: '1rem' }}>{activeSession.sessionCode || 'NC-FSK-7A42'}</span>
-                </div>
+                  <h3 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)', margin: '4px 0' }}>
+                    {activeSession.title || 'Laboratory Session'}
+                  </h3>
+                  <div style={{ fontSize: '0.86rem', color: 'var(--text-secondary)', marginBottom: '10px' }}>
+                    Session Code: <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 800, color: '#8b5cf6', fontSize: '1rem' }}>{activeSession.sessionCode}</span>
+                  </div>
 
-                {/* Metadata details matching Section 11 specifications */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem', fontSize: '0.84rem' }}>
-                  <div>
-                    <span style={{ color: 'var(--text-muted)' }}>Instructor: </span>
-                    <strong style={{ color: 'var(--text-primary)' }}>{activeSession.instructorName || 'Dr. Santosh Patil'}</strong>
-                  </div>
-                  <div>
-                    <span style={{ color: 'var(--text-muted)' }}>Subject: </span>
-                    <strong style={{ color: 'var(--text-primary)' }}>{activeSession.subject || 'Computer Networks'}</strong>
-                  </div>
-                  <div>
-                    <span style={{ color: 'var(--text-muted)' }}>Date: </span>
-                    <strong style={{ color: 'var(--text-primary)' }}>{activeSession.date || '20 September 2026'}</strong>
-                  </div>
-                  <div>
-                    <span style={{ color: 'var(--text-muted)' }}>Time: </span>
-                    <strong style={{ color: 'var(--text-primary)' }}>{activeSession.startTime || '10:00 AM'} – {activeSession.endTime || '12:00 PM'}</strong>
-                  </div>
-                  <div>
-                    <span style={{ color: 'var(--text-muted)' }}>Room: </span>
-                    <strong style={{ color: 'var(--text-primary)' }}>{activeSession.room || 'Networking Lab 2'}</strong>
-                  </div>
-                  <div>
-                    <span style={{ color: 'var(--text-muted)' }}>Experiments: </span>
-                    <strong style={{ color: '#38bdf8' }}>
-                      {(activeSession.selectedExperiments || ['FSK']).join(', ')}
-                    </strong>
-                  </div>
-                </div>
-              </div>
-
-              {/* Real-time Session Student Counters */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-end' }}>
-                <div
-                  style={{
-                    display: 'flex',
-                    gap: '1.25rem',
-                    padding: '12px 18px',
-                    borderRadius: 'var(--radius-md)',
-                    backgroundColor: 'var(--bg-secondary)',
-                    border: '1px solid var(--border-color)',
-                    fontSize: '0.82rem'
-                  }}
-                >
-                  <div>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>STUDENTS</div>
-                    <div style={{ fontWeight: 800, color: '#8b5cf6', fontSize: '1.2rem' }}>
-                      {totalStudents} / {activeSession.maxStudents || 50}
+                  {/* Metadata details */}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '0.75rem', fontSize: '0.84rem' }}>
+                    <div>
+                      <span style={{ color: 'var(--text-muted)' }}>Instructor: </span>
+                      <strong style={{ color: 'var(--text-primary)' }}>{activeSession.instructorName || user?.name || 'Instructor'}</strong>
                     </div>
-                  </div>
-                  <div style={{ borderLeft: '1px solid var(--border-color)', paddingLeft: '1.25rem' }}>
-                    <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>ONLINE</div>
-                    <div style={{ fontWeight: 800, color: 'var(--success)', fontSize: '1.2rem' }}>
-                      {onlineStudents}
+                    <div>
+                      <span style={{ color: 'var(--text-muted)' }}>Subject: </span>
+                      <strong style={{ color: 'var(--text-primary)' }}>{activeSession.subject || 'Computer Networks'}</strong>
+                    </div>
+                    <div>
+                      <span style={{ color: 'var(--text-muted)' }}>Date: </span>
+                      <strong style={{ color: 'var(--text-primary)' }}>{activeSession.date || 'Today'}</strong>
+                    </div>
+                    <div>
+                      <span style={{ color: 'var(--text-muted)' }}>Time: </span>
+                      <strong style={{ color: 'var(--text-primary)' }}>{activeSession.startTime || '10:00 AM'} – {activeSession.endTime || '12:00 PM'}</strong>
+                    </div>
+                    <div>
+                      <span style={{ color: 'var(--text-muted)' }}>Room: </span>
+                      <strong style={{ color: 'var(--text-primary)' }}>{activeSession.room || 'Laboratory Room'}</strong>
+                    </div>
+                    <div>
+                      <span style={{ color: 'var(--text-muted)' }}>Experiments: </span>
+                      <strong style={{ color: '#38bdf8' }}>
+                        {(activeSession.selectedExperiments || ['FSK']).join(', ')}
+                      </strong>
                     </div>
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <button
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => setShowQrCode(true)}
+                {/* Real-time Session Student Counters */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-end' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      gap: '1.25rem',
+                      padding: '12px 18px',
+                      borderRadius: 'var(--radius-md)',
+                      backgroundColor: 'var(--bg-secondary)',
+                      border: '1px solid var(--border-color)',
+                      fontSize: '0.82rem'
+                    }}
                   >
-                    <QrCode size={14} />
-                    <span>View QR Code</span>
-                  </button>
-                  <button
-                    className="btn btn-primary btn-sm"
-                    onClick={() => setActiveTab('students')}
-                    style={{ background: 'linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%)' }}
-                  >
-                    <Users size={14} />
-                    <span>Monitor Students ({totalStudents})</span>
-                  </button>
+                    <div>
+                      <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>STUDENTS</div>
+                      <div style={{ fontWeight: 800, color: '#8b5cf6', fontSize: '1.2rem' }}>
+                        {totalStudents} / {activeSession.maxStudents || 50}
+                      </div>
+                    </div>
+                    <div style={{ borderLeft: '1px solid var(--border-color)', paddingLeft: '1.25rem' }}>
+                      <div style={{ color: 'var(--text-muted)', fontSize: '0.72rem' }}>ONLINE</div>
+                      <div style={{ fontWeight: 800, color: 'var(--success)', fontSize: '1.2rem' }}>
+                        {onlineStudents}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '8px' }}>
+                    <button
+                      className="btn btn-secondary btn-sm"
+                      onClick={() => setShowQrCode(true)}
+                    >
+                      <QrCode size={14} />
+                      <span>View QR Code</span>
+                    </button>
+                    <button
+                      className="btn btn-primary btn-sm"
+                      onClick={() => setActiveTab('students')}
+                      style={{ background: 'linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%)' }}
+                    >
+                      <Users size={14} />
+                      <span>Monitor Students ({totalStudents})</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
+          ) : (
+            <div
+              className="card"
+              style={{
+                padding: '3rem 1.5rem',
+                marginBottom: '1.75rem',
+                textAlign: 'center',
+                border: '1px dashed var(--border-color)',
+                backgroundColor: 'var(--bg-secondary)'
+              }}
+            >
+              <Users size={36} color="var(--text-muted)" style={{ margin: '0 auto 1rem' }} />
+              <h3 style={{ fontSize: '1.15rem', fontWeight: 700, marginBottom: '0.5rem', color: 'var(--text-primary)' }}>
+                No Active Lab Session
+              </h3>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: '1.25rem', maxWidth: '480px', margin: '0 auto 1.25rem' }}>
+                Create a new laboratory session to monitor student benches, track real-time BER measurements, and evaluate experiments.
+              </p>
+              <button className="btn btn-primary" onClick={() => setShowCreateSessionModal(true)}>
+                <Plus size={16} />
+                <span>Create Lab Session</span>
+              </button>
+            </div>
+          )}
 
           {/* Section 10: Student Monitoring Table */}
           <div className="card" style={{ padding: '1.25rem', marginBottom: '1.75rem' }}>
@@ -818,7 +823,9 @@ export default function InstructorDashboard() {
                   {filteredStudents.length === 0 ? (
                     <tr>
                       <td colSpan={7} style={{ textAlign: 'center', padding: '2rem', color: 'var(--text-muted)' }}>
-                        No students currently match this filter. Share session code <b>{activeSession.sessionCode}</b> with your class.
+                        {activeSession
+                          ? `No students currently match this filter. Share session code ${activeSession.sessionCode} with your class.`
+                          : 'No active lab session. Create a lab session to begin monitoring students.'}
                       </td>
                     </tr>
                   ) : (

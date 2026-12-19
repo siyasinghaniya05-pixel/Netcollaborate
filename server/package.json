@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node simulation/testSimulation.js && node simulation/testScenarios.js",
+    "test": "node simulation/testSimulation.js && node simulation/testModulation.js && node simulation/testScenarios.js",
     "test:scenarios": "node simulation/testScenarios.js",
     "test:modulation": "node simulation/testModulation.js"
   },

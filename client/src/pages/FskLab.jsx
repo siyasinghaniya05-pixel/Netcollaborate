@@ -62,7 +62,7 @@ export default function FskLab() {
 
   // Session context from query string or navigation state
   const querySession = new URLSearchParams(location.search).get('session');
-  const activeSessionCode = querySession || location.state?.sessionCode || 'NC-FSK-7A42';
+  const activeSessionCode = querySession || location.state?.sessionCode || '';
 
   // Active Lab Mode
   // 'oscilloscope' | 'noise-sweep' | 'comparison' | 'educational'
@@ -368,14 +368,14 @@ export default function FskLab() {
     if (!simResult) return;
     try {
       const payload = {
-        studentId: user?.id || user?.userId || 'user_student_01',
+        studentId: user?.id || user?.userId || '',
         labSessionId: activeSessionCode,
         sessionCode: activeSessionCode,
-        instructorId: location.state?.instructorId || 'user_instructor_01',
+        instructorId: location.state?.instructorId || '',
         experimentType: 'FSK',
         status: 'in-progress',
-        studentName: user?.name || user?.username || 'Student Engineer',
-        rollNumber: user?.rollNumber || 'CS2026-LAB',
+        studentName: user?.name || user?.username || 'Student',
+        rollNumber: user?.rollNumber || '',
         parameters: { f0, f1, bitDurationMs, noisePercent, attenuation },
         results: {
           totalBits: simResult.totalBits,
@@ -416,27 +416,29 @@ export default function FskLab() {
       <Navbar onOpenLearn={() => setActiveTab('educational')} />
 
       {/* Lab Session Navigation Banner */}
-      <div style={{
-        backgroundColor: 'var(--bg-tertiary)',
-        borderBottom: '1px solid var(--border-color)',
-        padding: '6px 24px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        fontSize: '0.8rem'
-      }}>
-        <button
-          onClick={() => navigate(`/lab/${activeSessionCode}`)}
-          className="btn btn-ghost btn-sm"
-          style={{ padding: '2px 8px', fontSize: '0.78rem', color: '#0284c7', display: 'flex', alignItems: 'center', gap: '6px' }}
-        >
-          <ArrowLeft size={14} />
-          <span>Back to Lab Details ({activeSessionCode})</span>
-        </button>
-        <div style={{ color: 'var(--text-muted)' }}>
-          Assigned Session: <strong style={{ color: '#38bdf8' }}>{activeSessionCode}</strong> • Digital Communication Lab
+      {activeSessionCode && (
+        <div style={{
+          backgroundColor: 'var(--bg-tertiary)',
+          borderBottom: '1px solid var(--border-color)',
+          padding: '6px 24px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          fontSize: '0.8rem'
+        }}>
+          <button
+            onClick={() => navigate(`/lab/${activeSessionCode}`)}
+            className="btn btn-ghost btn-sm"
+            style={{ padding: '2px 8px', fontSize: '0.78rem', color: '#0284c7', display: 'flex', alignItems: 'center', gap: '6px' }}
+          >
+            <ArrowLeft size={14} />
+            <span>Back to Lab Details ({activeSessionCode})</span>
+          </button>
+          <div style={{ color: 'var(--text-muted)' }}>
+            Assigned Session: <strong style={{ color: '#38bdf8' }}>{activeSessionCode}</strong>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Top Header Banner */}
       <div style={{

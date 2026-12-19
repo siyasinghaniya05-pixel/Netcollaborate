@@ -106,16 +106,18 @@ export default function LabDetails() {
 
     // Connect to Socket.IO room for real-time student count updates
     const socket = getSocket();
-    const cleanCode = (sessionCode || 'NC-FSK-7A42').toUpperCase();
-    socket.emit('join-lab', {
-      sessionCode: cleanCode,
-      student: {
-        studentId: user?.id || user?.userId,
-        name: user?.name || user?.username,
-        rollNumber: user?.rollNumber
-      },
-      role: user?.role || 'student'
-    });
+    const cleanCode = (sessionCode || '').toUpperCase();
+    if (cleanCode) {
+      socket.emit('join-lab', {
+        sessionCode: cleanCode,
+        student: {
+          studentId: user?.id || user?.userId,
+          name: user?.name || user?.username,
+          rollNumber: user?.rollNumber
+        },
+        role: user?.role || 'student'
+      });
+    }
 
     const handleCountUpdate = ({ count }) => {
       if (typeof count === 'number') {
@@ -160,7 +162,7 @@ export default function LabDetails() {
 
   const studentCountDisplay = liveStudentCount !== null
     ? liveStudentCount
-    : (session?.students?.length || 43);
+    : (session?.students?.length || 0);
 
   const maxCapacity = session?.maxStudents || 50;
 
@@ -215,7 +217,7 @@ export default function LabDetails() {
                     color: '#38bdf8'
                   }}
                 >
-                  {session?.sessionCode || 'NC-FSK-7A42'}
+                  {session?.sessionCode || ''}
                 </span>
                 <span
                   style={{
@@ -231,12 +233,12 @@ export default function LabDetails() {
                   }}
                 >
                   <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#10b981' }} />
-                  {session?.status === 'active' ? '● Active Session' : session?.status}
+                  {session?.status === 'active' ? '● Active Session' : (session?.status || 'Active')}
                 </span>
               </div>
 
               <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--text-primary)', margin: 0, textTransform: 'uppercase', letterSpacing: '-0.01em' }}>
-                {session?.title || 'DIGITAL COMMUNICATION LAB'}
+                {session?.title || 'LABORATORY SESSION'}
               </h1>
               <div style={{ fontSize: '0.95rem', color: 'var(--text-secondary)', marginTop: '4px' }}>
                 Subject: <strong style={{ color: 'var(--text-primary)' }}>{session?.subject || 'Computer Networks'}</strong>
@@ -281,7 +283,7 @@ export default function LabDetails() {
               <div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Instructor</div>
                 <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                  {session?.instructorName || 'Dr. Santosh Patil'}
+                  {session?.instructorName || 'Instructor'}
                 </div>
               </div>
             </div>
@@ -293,7 +295,7 @@ export default function LabDetails() {
               <div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Laboratory Room</div>
                 <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                  {session?.room || 'Networking Lab 2'}
+                  {session?.room || 'Laboratory Room'}
                 </div>
               </div>
             </div>
@@ -487,9 +489,9 @@ export default function LabDetails() {
 
                     <button
                       onClick={() => {
-                        navigate(`${exp.route}?session=${session?.sessionCode || 'NC-FSK-7A42'}`, {
+                        navigate(`${exp.route}?session=${session?.sessionCode || ''}`, {
                           state: {
-                            sessionCode: session?.sessionCode || 'NC-FSK-7A42',
+                            sessionCode: session?.sessionCode || '',
                             sessionTitle: session?.title,
                             instructorName: session?.instructorName,
                             instructions: session?.instructions

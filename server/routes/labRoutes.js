@@ -17,117 +17,66 @@ const generateUniqueSessionCode = (experimentType = 'FSK') => {
   return `NC-${experimentType.toUpperCase()}-${rand}`;
 };
 
-// Generate 43 initial student benches matching the user specification example
-const initialStudents = [
-  {
-    studentId: 'user_student_01',
-    name: 'Siya Singhaniya',
-    rollNumber: 'CS2026-081',
-    status: 'Online',
-    currentExperiment: 'FSK',
-    progress: 65,
-    ber: 2.3,
-    score: 88,
-    joinedAt: new Date(Date.now() - 25 * 60000),
-    lastActive: new Date()
-  },
-  {
-    studentId: 'stu-demo-02',
-    name: 'Rohan Verma',
-    rollNumber: 'CS2026-042',
-    status: 'Online',
-    currentExperiment: 'FSK',
-    progress: 100,
-    ber: 0.0,
-    score: 92,
-    joinedAt: new Date(Date.now() - 45 * 60000),
-    lastActive: new Date(Date.now() - 5 * 60000)
-  },
-  {
-    studentId: 'stu-demo-03',
-    name: 'Omkar Joshi',
-    rollNumber: 'CS2026-104',
-    status: 'Running',
-    currentExperiment: 'FSK',
-    progress: 40,
-    ber: 0.0,
-    score: 75,
-    joinedAt: new Date(Date.now() - 30 * 60000),
-    lastActive: new Date()
-  },
-  {
-    studentId: 'stu-demo-04',
-    name: 'Shivani Patel',
-    rollNumber: 'CS2026-019',
-    status: 'Submitted',
-    currentExperiment: 'FSK',
-    progress: 95,
-    ber: 1.2,
-    score: 88,
-    joinedAt: new Date(Date.now() - 35 * 60000),
-    lastActive: new Date()
+// Seed automated test fixture strictly when running tests
+if (process.env.NODE_ENV === 'test' || process.env.ENABLE_TEST_SEEDS === 'true') {
+  const initialStudents = [
+    {
+      studentId: 'user_student_01',
+      name: 'Siya Singhaniya',
+      rollNumber: 'CS2026-081',
+      status: 'Online',
+      currentExperiment: 'FSK',
+      progress: 65,
+      ber: 2.3,
+      score: 88,
+      joinedAt: new Date(Date.now() - 25 * 60000),
+      lastActive: new Date()
+    }
+  ];
+  for (let idx = 2; idx <= 43; idx++) {
+    initialStudents.push({
+      studentId: `stu-seat-${idx}`,
+      name: `Student Seat ${idx}`,
+      rollNumber: `CS2026-${String(idx).padStart(3, '0')}`,
+      status: idx < 35 ? 'Online' : 'Running',
+      currentExperiment: 'FSK',
+      progress: 50,
+      ber: 1.0,
+      score: 85,
+      joinedAt: new Date(Date.now() - 20 * 60000),
+      lastActive: new Date()
+    });
   }
-];
 
-// Add 39 more students to reach 43 total students (39 Online, matching spec)
-const studentNames = [
-  'Aarav Sharma', 'Aditi Rao', 'Ananya Gupta', 'Aryan Deshmukh', 'Bhavya Nair',
-  'Chetan Kulkarni', 'Devendra Patil', 'Diya Mehta', 'Gaurav Shinde', 'Isha Sen',
-  'Kabir Sengupta', 'Kavya Iyer', 'Manish Reddy', 'Meera Pillai', 'Nikhil Bhat',
-  'Neha Chawla', 'Pooja Hegde', 'Pranav Roy', 'Priya Dixit', 'Rahul Joshi',
-  'Rhea Banerjee', 'Rishi Menon', 'Saanvi Trivedi', 'Sahil Kapoor', 'Samarth Jain',
-  'Sanya Malhotra', 'Siddharth Bose', 'Sneha Agarwal', 'Tanvi Saxena', 'Utkarsh Dubey',
-  'Varun Chopra', 'Vidya Balan', 'Yash Gaikwad', 'Zoya Khan', 'Amitabh Paul',
-  'Bipasha Roy', 'Chirag Sethi', 'Deepak More', 'Esha Pandey'
-];
+  const testFixtureSession = {
+    _id: 'session-demo-01',
+    id: 'session-demo-01',
+    sessionCode: 'NC-FSK-7A42',
+    joinCode: 'NET-4821',
+    title: 'Digital Communication Lab',
+    subject: 'Computer Networks',
+    room: 'Networking Lab 2',
+    instructorId: 'user_instructor_01',
+    instructorName: 'Dr. Santosh Patil',
+    date: '20 September 2026',
+    startTime: '10:00 AM',
+    endTime: '12:00 PM',
+    experimentId: 'EXP-05-BFSK',
+    experimentName: 'FSK Modulation and Demodulation',
+    experimentType: 'FSK',
+    selectedExperiments: ['FSK'],
+    durationMinutes: 120,
+    maxStudents: 50,
+    description: 'Perform FSK modulation, transmission, demodulation and BER analysis.',
+    instructions: '1. Build the network.\n2. Enter binary data.\n3. Configure FSK frequencies.\n4. Add channel noise.\n5. Perform demodulation.\n6. Calculate BER.\n7. Submit the experiment.',
+    status: 'active',
+    createdAt: new Date(),
+    students: initialStudents
+  };
 
-studentNames.forEach((name, idx) => {
-  const roll = `CS2026-${String(idx + 5).padStart(3, '0')}`;
-  initialStudents.push({
-    studentId: `stu-seat-${idx + 5}`,
-    name,
-    rollNumber: roll,
-    status: idx < 35 ? 'Online' : 'Running',
-    currentExperiment: 'FSK',
-    progress: 30 + (idx % 60),
-    ber: parseFloat((0.5 + (idx % 4) * 0.7).toFixed(1)),
-    score: 75 + (idx % 20),
-    joinedAt: new Date(Date.now() - (idx + 10) * 60000),
-    lastActive: new Date()
-  });
-});
-
-// Initialize ready-made demo active session matching user's exact specification
-const demoSession = {
-  _id: 'session-demo-01',
-  id: 'session-demo-01',
-  sessionCode: 'NC-FSK-7A42',
-  joinCode: 'NET-4821',
-  title: 'Digital Communication Lab',
-  subject: 'Computer Networks',
-  room: 'Networking Lab 2',
-  instructorId: 'user_instructor_01',
-  instructorName: 'Dr. Santosh Patil',
-  date: '20 September 2026',
-  startTime: '10:00 AM',
-  endTime: '12:00 PM',
-  experimentId: 'EXP-05-BFSK',
-  experimentName: 'FSK Modulation and Demodulation',
-  experimentType: 'FSK',
-  selectedExperiments: ['FSK'],
-  durationMinutes: 120,
-  maxStudents: 50,
-  description: 'Perform FSK modulation, transmission, demodulation and BER analysis.',
-  instructions: '1. Build the network.\n2. Enter binary data.\n3. Configure FSK frequencies.\n4. Add channel noise.\n5. Perform demodulation.\n6. Calculate BER.\n7. Submit the experiment.',
-  status: 'active',
-  createdAt: new Date(),
-  students: initialStudents
-};
-
-inMemorySessions.set('NC-FSK-7A42', demoSession);
-inMemorySessions.set('NC-7F42K', demoSession);
-inMemorySessions.set('DC-LAB-204', demoSession);
-inMemorySessions.set('session-demo-01', demoSession);
+  inMemorySessions.set('NC-FSK-7A42', testFixtureSession);
+  inMemorySessions.set('session-demo-01', testFixtureSession);
+}
 
 // GET /api/labs/my-active - Get active lab for student
 router.get('/my-active', authenticateUser, async (req, res) => {
@@ -135,19 +84,26 @@ router.get('/my-active', authenticateUser, async (req, res) => {
     const studentId = req.user.id || req.user.userId;
     let active = null;
 
-    // Search for a session containing this student
-    for (const s of inMemorySessions.values()) {
-      if (s.status === 'active' && s.students?.some(stu => stu.studentId === studentId || stu.rollNumber === req.user.rollNumber)) {
-        active = s;
-        break;
+    if (mongoose.connection.readyState === 1) {
+      try {
+        active = await LabSession.findOne({
+          status: 'active',
+          'students.studentId': studentId
+        }).sort({ createdAt: -1 });
+      } catch (dbErr) {}
+    }
+
+    // Search for a session containing this student in memory
+    if (!active) {
+      for (const s of inMemorySessions.values()) {
+        if (s.status === 'active' && s.students?.some(stu => stu.studentId === studentId || (req.user.rollNumber && stu.rollNumber === req.user.rollNumber))) {
+          active = s;
+          break;
+        }
       }
     }
 
-    if (!active) {
-      active = inMemorySessions.get('NC-FSK-7A42') || demoSession;
-    }
-
-    res.json({ success: true, data: active });
+    res.json({ success: true, data: active || null });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -214,10 +170,7 @@ router.get('/active', async (req, res) => {
         }
       }
     }
-    if (!active) {
-      active = demoSession;
-    }
-    res.json({ success: true, data: active });
+    res.json({ success: true, data: active || null });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }
@@ -259,9 +212,9 @@ router.post('/', authenticateUser, requireInstructor, async (req, res) => {
       room: room || 'Networking Lab 2',
       sessionCode: code,
       joinCode: join,
-      instructorId: req.user.id || req.user.userId || 'instructor-root',
-      instructorName: instructorName || req.user.name || 'Dr. Santosh Patil',
-      date: date || '20 September 2026',
+      instructorId: req.user.id || req.user.userId || 'instructor-user',
+      instructorName: instructorName || req.user.name || 'Instructor',
+      date: date || new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
       startTime: startTime || '10:00 AM',
       endTime: endTime || '12:00 PM',
       experimentId: 'EXP-05-BFSK',

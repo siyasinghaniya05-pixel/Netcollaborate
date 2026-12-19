@@ -222,8 +222,7 @@ const Landing = () => {
               if (isAuthenticated) {
                 navigate('/workspace');
               } else {
-                // Instant demo workspace access
-                navigate('/workspace/demo');
+                navigate('/login');
               }
             }}
             className="btn btn-primary"
@@ -916,7 +915,7 @@ const Landing = () => {
           </p>
           <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link
-              to="/workspace/demo"
+              to="/workspace"
               className="btn btn-primary"
               style={{
                 padding: '0.85rem 2rem',
@@ -936,7 +935,7 @@ const Landing = () => {
                 fontSize: '1.05rem'
               }}
             >
-              <span>Sign In / Demo Accounts</span>
+              <span>Sign In</span>
             </Link>
           </div>
         </div>
@@ -962,7 +961,7 @@ const Landing = () => {
           </div>
 
           <div style={{ display: 'flex', gap: '1.5rem' }}>
-            <Link to="/workspace/demo" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Simulator</Link>
+            <Link to="/workspace" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Simulator</Link>
             <Link to="/fsk-lab" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>FSK Lab</Link>
             <Link to="/instructor/dashboard" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Instructor Portal</Link>
             <Link to="/login" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>Sign In</Link>

@@ -21,7 +21,7 @@ const LabReportModal = ({ onClose, fskData }) => {
   const { user } = useAuth();
 
   const [studentName, setStudentName] = useState(user?.name || user?.username || 'Student Engineer');
-  const [studentId, setStudentId] = useState(user?.rollNumber || (user?.id ? `STU-${user.id.slice(-6).toUpperCase()}` : 'CS2026-081'));
+  const [studentId, setStudentId] = useState(user?.rollNumber || (user?.id ? `STU-${user.id.slice(-6).toUpperCase()}` : ''));
   const [labTitle, setLabTitle] = useState(fskData ? 'Binary Frequency Shift Keying (BFSK) Modulation & Detection' : (network?.name || 'Computer Networks & Digital Communication Lab Exercise'));
   const [courseName, setCourseName] = useState(fskData ? 'Digital Communication & Computer Networks (EC402)' : 'Computer Networks & Distributed Systems (CS401)');
   const [report, setReport] = useState(null);
@@ -30,7 +30,7 @@ const LabReportModal = ({ onClose, fskData }) => {
   const fetchReport = async () => {
     setLoading(true);
     try {
-      const netId = network?.id || network?._id || network?.roomId || 'demo';
+      const netId = network?.id || network?._id || network?.roomId || 'active';
       const res = await networkAPI.getLabReport(netId, {
         studentName,
         studentId,
@@ -81,15 +81,15 @@ const LabReportModal = ({ onClose, fskData }) => {
       const health = diagnostics?.healthScore ?? 100;
 
       setReport({
-        reportId: `REP-${Date.now()}-DEMO`,
+        reportId: `REP-${Date.now()}`,
         generatedAt: new Date().toISOString(),
         metadata: {
           labTitle,
           courseName,
           studentName,
           studentId,
-          networkName: network?.name || 'Enterprise Campus Network',
-          roomId: network?.roomId || 'NET-DEMO01'
+          networkName: network?.name || 'Active Network Topology',
+          roomId: network?.roomId || ''
         },
         executiveSummary: {
           totalDevices: nodes.length,

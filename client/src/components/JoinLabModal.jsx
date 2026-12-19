@@ -17,13 +17,12 @@ import { useAuth } from '../context/AuthContext';
 export default function JoinLabModal({ onClose, onJoined }) {
   const { user } = useAuth();
 
-  const [sessionCode, setSessionCode] = useState('NC-FSK-7A42');
+  const [sessionCode, setSessionCode] = useState('');
   const [studentName, setStudentName] = useState(user?.name || user?.username || '');
-  const [rollNumber, setRollNumber] = useState(user?.rollNumber || 'CS2026-');
+  const [rollNumber, setRollNumber] = useState(user?.rollNumber || '');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [successData, setSuccessData] = useState(null);
-  const [showQrScan, setShowQrScan] = useState(false);
 
   const handleJoin = async (e) => {
     e.preventDefault();
@@ -242,79 +241,6 @@ export default function JoinLabModal({ onClose, onJoined }) {
               />
             </div>
           </div>
-
-          {/* QR Code Quick Scan Simulator Toggle */}
-          <div style={{
-            backgroundColor: 'var(--bg-tertiary)',
-            borderRadius: '8px',
-            padding: '10px 14px',
-            border: '1px solid var(--border-color)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              <QrCode size={18} color="#38bdf8" />
-              <span>Or scan faculty QR code</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setShowQrScan(!showQrScan);
-                setSessionCode('NC-FSK-7A42');
-              }}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: '#38bdf8',
-                cursor: 'pointer',
-                fontSize: '0.78rem',
-                fontWeight: 600
-              }}
-            >
-              {showQrScan ? 'Hide QR' : 'Simulate Scan'}
-            </button>
-          </div>
-
-          {showQrScan && (
-            <div style={{
-              backgroundColor: '#ffffff',
-              padding: '16px',
-              borderRadius: '8px',
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              gap: '6px'
-            }}>
-              {/* SVG QR Code Pattern */}
-              <svg viewBox="0 0 120 120" style={{ width: '110px', height: '110px' }}>
-                <rect x="0" y="0" width="120" height="120" fill="#ffffff" />
-                {/* Corner Top-Left */}
-                <rect x="10" y="10" width="30" height="30" fill="#0f172a" />
-                <rect x="16" y="16" width="18" height="18" fill="#ffffff" />
-                <rect x="20" y="20" width="10" height="10" fill="#0f172a" />
-                {/* Corner Top-Right */}
-                <rect x="80" y="10" width="30" height="30" fill="#0f172a" />
-                <rect x="86" y="16" width="18" height="18" fill="#ffffff" />
-                <rect x="90" y="20" width="10" height="10" fill="#0f172a" />
-                {/* Corner Bottom-Left */}
-                <rect x="10" y="80" width="30" height="30" fill="#0f172a" />
-                <rect x="16" y="86" width="18" height="18" fill="#ffffff" />
-                <rect x="20" y="90" width="10" height="10" fill="#0f172a" />
-                {/* Random Data Pattern */}
-                <rect x="50" y="15" width="8" height="8" fill="#0f172a" />
-                <rect x="62" y="22" width="8" height="8" fill="#0f172a" />
-                <rect x="50" y="50" width="20" height="20" fill="#0284c7" />
-                <rect x="20" y="55" width="12" height="12" fill="#0f172a" />
-                <rect x="80" y="55" width="15" height="8" fill="#0f172a" />
-                <rect x="55" y="85" width="10" height="15" fill="#0f172a" />
-                <rect x="85" y="85" width="15" height="15" fill="#0f172a" />
-              </svg>
-              <span style={{ fontSize: '0.72rem', color: '#334155', fontWeight: 600 }}>
-                NC-FSK-7A42 • Scan to Join
-              </span>
-            </div>
-          )}
 
           {/* Submit Button */}
           <button

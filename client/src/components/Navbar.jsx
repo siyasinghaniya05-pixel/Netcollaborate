@@ -135,7 +135,7 @@ const Navbar = ({ onOpenQuiz, onOpenLearn }) => {
         )}
 
         <Link
-          to="/workspace/demo"
+          to="/workspace"
           className="btn btn-ghost btn-sm"
           style={{
             color: isWorkspace ? 'var(--primary)' : 'var(--text-secondary)'
@@ -287,7 +287,9 @@ const Navbar = ({ onOpenQuiz, onOpenLearn }) => {
         <JoinLabModal
           onClose={() => setShowJoinModal(false)}
           onJoined={(session, student) => {
-            navigate(`/lab/${session.sessionCode || 'NC-FSK-7A42'}`);
+            if (session?.sessionCode) {
+              navigate(`/lab/${session.sessionCode}`);
+            }
           }}
         />
       )}

@@ -17,7 +17,7 @@ const LabSessionSchema = new mongoose.Schema({
   title: {
     type: String,
     required: true,
-    default: 'Digital Communication Lab'
+    trim: true
   },
   subject: {
     type: String,
@@ -25,27 +25,27 @@ const LabSessionSchema = new mongoose.Schema({
   },
   room: {
     type: String,
-    default: 'Networking Lab 2'
+    default: ''
   },
   instructorId: {
     type: String,
-    default: 'instructor-root'
+    required: true
   },
   instructorName: {
     type: String,
-    default: 'Dr. Santosh Patil'
+    default: ''
   },
   date: {
     type: String,
-    default: '20 September 2026'
+    default: ''
   },
   startTime: {
     type: String,
-    default: '10:00 AM'
+    default: ''
   },
   endTime: {
     type: String,
-    default: '12:00 PM'
+    default: ''
   },
   experimentId: {
     type: String,

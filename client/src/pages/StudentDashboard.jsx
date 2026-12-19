@@ -61,14 +61,9 @@ const StudentDashboard = () => {
   const [networks, setNetworks] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Embedded AI question state
+  // Embedded AI question state starts clean
   const [aiQuestion, setAiQuestion] = useState('');
-  const [aiAnswers, setAiAnswers] = useState([
-    {
-      q: 'What is FSK modulation?',
-      a: 'Frequency Shift Keying (FSK) represents digital binary symbols 0 and 1 by switching between two distinct sinusoidal carrier frequencies f0 (space) and f1 (mark).'
-    }
-  ]);
+  const [aiAnswers, setAiAnswers] = useState([]);
 
   // Load student dashboard data
   const loadDashboardData = async () => {
@@ -164,14 +159,14 @@ const StudentDashboard = () => {
     setAiQuestion('');
   };
 
-  // Metrics calculation
-  const completedCount = submissions.filter(s => s.status === 'Completed' || s.score > 0).length;
+  // Metrics calculation strictly from authenticated user's real records
+  const completedCount = submissions.filter(s => s.status === 'Completed' || (s.score && s.score > 0)).length;
   const avgScore = submissions.length > 0
     ? Math.round(submissions.reduce((a, b) => a + (b.score || 0), 0) / submissions.length)
-    : 85;
+    : 0;
   const latestBer = submissions.length > 0 && typeof submissions[0].ber === 'number'
     ? submissions[0].ber
-    : 2.3;
+    : null;
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg-primary)', display: 'flex', flexDirection: 'column' }}>
@@ -525,10 +520,10 @@ const StudentDashboard = () => {
                 <Award size={16} color="#f59e0b" />
               </div>
               <div style={{ fontSize: '1.4rem', fontWeight: 800, marginTop: '8px', color: '#f59e0b' }}>
-                {avgScore} / 100
+                {submissions.length > 0 ? `${avgScore} / 100` : '—'}
               </div>
               <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                {avgScore > 0 ? `Academic evaluation: ${avgScore >= 90 ? 'Grade A' : avgScore >= 80 ? 'Grade B' : 'Grade C'}` : 'No graded submissions yet'}
+                {submissions.length > 0 ? `Academic evaluation: ${avgScore >= 90 ? 'Grade A' : avgScore >= 80 ? 'Grade B' : 'Grade C'}` : 'No graded submissions yet'}
               </div>
             </div>
 
@@ -539,10 +534,10 @@ const StudentDashboard = () => {
                 <Radio size={16} color="#38bdf8" />
               </div>
               <div style={{ fontSize: '1.4rem', fontWeight: 800, marginTop: '8px', color: '#38bdf8' }}>
-                {latestBer}%
+                {latestBer !== null ? `${latestBer}%` : '—'}
               </div>
               <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                Demodulator bit error rate
+                {latestBer !== null ? 'Demodulator bit error rate' : 'No experiment runs yet'}
               </div>
             </div>
           </div>
@@ -577,19 +572,19 @@ const StudentDashboard = () => {
                       ACTIVE LAB
                     </span>
                     <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-                      Code: <strong style={{ color: 'var(--text-primary)' }}>{activeSession.sessionCode || 'NC-FSK-7A42'}</strong>
+                      Code: <strong style={{ color: 'var(--text-primary)' }}>{activeSession.sessionCode}</strong>
                     </span>
                   </div>
 
                   <h2 style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-primary)', margin: '0 0 8px 0' }}>
-                    {activeSession.title || 'Digital Communication Lab'}
+                    {activeSession.title || 'Laboratory Session'}
                   </h2>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '0.75rem', marginTop: '10px' }}>
                     <div>
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Instructor</div>
                       <div style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                        {activeSession.instructorName || 'Dr. Santosh Patil'}
+                        {activeSession.instructorName || 'Instructor'}
                       </div>
                     </div>
 
@@ -603,7 +598,7 @@ const StudentDashboard = () => {
                     <div>
                       <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>Room</div>
                       <div style={{ fontSize: '0.86rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                        {activeSession.room || 'Networking Lab 2'}
+                        {activeSession.room || 'Laboratory Bench'}
                       </div>
                     </div>
 
@@ -619,7 +614,7 @@ const StudentDashboard = () => {
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-end', justifyContent: 'center' }}>
                   <button
-                    onClick={() => navigate(`/lab/${activeSession.sessionCode || 'NC-FSK-7A42'}`)}
+                    onClick={() => navigate(`/lab/${activeSession.sessionCode}`)}
                     className="btn btn-primary"
                     style={{
                       background: 'linear-gradient(135deg, #0284c7 0%, #06b6d4 100%)',
@@ -854,11 +849,11 @@ const StudentDashboard = () => {
                   <tbody>
                     {submissions.map((sub, idx) => (
                       <tr key={sub.id || idx} style={{ borderBottom: '1px solid var(--border-color)' }}>
-                        <td style={{ padding: '10px 12px', fontWeight: 600 }}>{sub.experimentTitle || 'BFSK Modulation'}</td>
-                        <td style={{ padding: '10px 12px', fontFamily: 'var(--font-mono)' }}>{sub.sessionCode || 'NC-7F42K'}</td>
+                        <td style={{ padding: '10px 12px', fontWeight: 600 }}>{sub.experimentTitle || 'FSK Modulation'}</td>
+                        <td style={{ padding: '10px 12px', fontFamily: 'var(--font-mono)' }}>{sub.sessionCode || '—'}</td>
                         <td style={{ padding: '10px 12px' }}>{typeof sub.ber === 'number' ? `${sub.ber}%` : '0%'}</td>
-                        <td style={{ padding: '10px 12px', fontWeight: 700, color: sub.score >= 80 ? 'var(--success)' : '#f59e0b' }}>
-                          {sub.score || 88} / 100
+                        <td style={{ padding: '10px 12px', fontWeight: 700, color: (sub.score ?? 0) >= 80 ? 'var(--success)' : '#f59e0b' }}>
+                          {sub.score ?? 0} / 100
                         </td>
                         <td style={{ padding: '10px 12px' }}>
                           <span className="badge badge-success">{sub.status || 'Completed'}</span>

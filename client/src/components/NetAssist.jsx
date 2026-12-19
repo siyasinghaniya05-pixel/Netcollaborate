@@ -106,7 +106,7 @@ const NetAssist = () => {
 
     let result = null;
     try {
-      const networkId = network?.id || network?._id || 'demo-enterprise-network';
+      const networkId = network?.id || network?._id || network?.roomId || 'active';
       const res = await networkAPI.assist(networkId, { nodes, edges, question });
       if (res.data?.success) result = res.data.data;
     } catch (err) {

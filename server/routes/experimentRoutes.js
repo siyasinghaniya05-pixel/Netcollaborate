@@ -260,7 +260,7 @@ router.post('/:id/submit', authenticateUser, async (req, res) => {
       studentName: studentDisplayName,
       rollNumber: studentRoll,
       sessionId: req.body.sessionId || '',
-      sessionCode: sessionCode || 'NC-7F42K',
+      sessionCode: sessionCode || '',
       experimentId: exp.id,
       experimentTitle: exp.name,
       experimentType: 'FSK',
@@ -306,7 +306,7 @@ router.post('/:id/submit', authenticateUser, async (req, res) => {
       rollNumber: studentRoll,
       experimentId: exp.id,
       experimentTitle: exp.name,
-      sessionCode: sessionCode || 'NC-7F42K',
+      sessionCode: sessionCode || '',
       reportData: {
         score: totalScore,
         letterGrade,
